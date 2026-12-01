@@ -1,0 +1,1 @@
+Coloca aquí app-release.apk después de generarlo (ver DOCUMENTACION_TECNICA.md, sección 7).

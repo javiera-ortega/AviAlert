@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path name="fotos" path="fotos/" />
+    <!-- Reportes PDF/CSV que se comparten -->
+    <cache-path name="reportes" path="reportes/" />
+</paths>
