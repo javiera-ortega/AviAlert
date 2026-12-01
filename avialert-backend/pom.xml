@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Proyecto contenedor de IntelliJ: agrupa los dos microservicios de AviAlert.
+  Cada modulo es un proyecto Spring Boot generado con https://start.spring.io
+  (Maven, Java 17, Spring Boot 4.2.0) y se ejecuta de forma independiente.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<groupId>com.avialert</groupId>
+	<artifactId>avialert-backend</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<packaging>pom</packaging>
+	<name>avialert-backend</name>
+	<description>Microservicios de AviAlert: ms-galpones (8081) y ms-alertas (8082)</description>
+
+	<modules>
+		<module>ms-alertas</module>
+		<module>ms-galpones</module>
+	</modules>
+</project>
