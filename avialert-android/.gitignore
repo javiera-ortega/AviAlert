@@ -1,0 +1,30 @@
+*.iml
+.gradle
+/local.properties
+.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.ap_
+*.dex
+*.class
+local.properties
+
+# El APK firmado de la entrega SI se sube (lo pide la pauta EP4)
+!entrega/*.apk
+
+# Llave de firma y sus contrasenas (NO se suben)
+keystore.properties
+keystore/
+*.jks
+*.keystore
+
+# Logs de errores de la JVM
+hs_err_pid*.log
+replay_pid*.log
+
+# Project exclude paths
+/app/build/
