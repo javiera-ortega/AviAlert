@@ -2,7 +2,6 @@ package com.avialert.presentation.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.avialert.domain.model.Rol
 import com.avialert.domain.repository.AuthRepository
 import com.avialert.domain.validation.Validadores
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,12 +17,10 @@ data class RegistroUiState(
     val email: String = "",
     val password: String = "",
     val confirmacion: String = "",
-    val rol: Rol? = null,
     val nombreError: String? = null,
     val emailError: String? = null,
     val passwordError: String? = null,
     val confirmacionError: String? = null,
-    val rolError: String? = null,
     val cargando: Boolean = false,
     val errorGeneral: String? = null,
     val registroExitoso: Boolean = false
@@ -56,33 +53,28 @@ class RegistroViewModel @Inject constructor(
         it.copy(confirmacion = valor, confirmacionError = Validadores.confirmacionPassword(it.password, valor), errorGeneral = null)
     }
 
-    fun onRolChange(valor: Rol) = _state.update {
-        it.copy(rol = valor, rolError = Validadores.rol(valor), errorGeneral = null)
-    }
-
     fun registrar() {
         val s = _state.value
         val errores = RegistroUiState(
             nombreError = Validadores.nombrePersona(s.nombre),
             emailError = Validadores.email(s.email),
             passwordError = Validadores.passwordRegistro(s.password),
-            confirmacionError = Validadores.confirmacionPassword(s.password, s.confirmacion),
-            rolError = Validadores.rol(s.rol)
+            confirmacionError = Validadores.confirmacionPassword(s.password, s.confirmacion)
         )
-        val hayErrores = listOf(errores.nombreError, errores.emailError, errores.passwordError, errores.confirmacionError, errores.rolError).any { it != null }
+        val hayErrores = listOf(errores.nombreError, errores.emailError, errores.passwordError, errores.confirmacionError).any { it != null }
         if (hayErrores) {
             _state.update {
                 it.copy(
                     nombreError = errores.nombreError, emailError = errores.emailError,
-                    passwordError = errores.passwordError, confirmacionError = errores.confirmacionError,
-                    rolError = errores.rolError
+                    passwordError = errores.passwordError, confirmacionError = errores.confirmacionError
                 )
             }
             return
         }
         viewModelScope.launch {
             _state.update { it.copy(cargando = true, errorGeneral = null) }
-            auth.registrar(s.nombre, s.email, s.password, s.rol!!)
+            // Registro publico: el backend asigna el rol Operario (el administrador puede cambiarlo)
+            auth.registrar(s.nombre, s.email, s.password)
                 .onSuccess { _state.update { st -> st.copy(cargando = false, registroExitoso = true) } }
                 .onFailure { e -> _state.update { st -> st.copy(cargando = false, errorGeneral = e.message ?: "No se pudo crear la cuenta") } }
         }

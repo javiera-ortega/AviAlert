@@ -102,7 +102,7 @@ fun GalponesListScreen(
                 }
             )
         },
-        bottomBar = { BarraInferior(rutaActual = Rutas.GALPONES, onNavegar = onNavegar) },
+        bottomBar = { BarraInferior(rutaActual = Rutas.GALPONES, onNavegar = onNavegar, mostrarAdmin = state.rol.esAdministrador) },
         floatingActionButton = {
             if (state.rol.puedeGestionarGalpones) {
                 FloatingActionButton(onClick = onNuevoGalpon) {

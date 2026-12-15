@@ -55,7 +55,6 @@ public class GalponService {
         g.setFotoUri(req.fotoUri());
         g.setLatitud(req.latitud());
         g.setLongitud(req.longitud());
-        g.setDireccion(req.direccion());
         g.setUltimaActualizacion(ahora);
         Galpon guardado = galpones.save(g);
 
@@ -73,7 +72,6 @@ public class GalponService {
         g.setFotoUri(req.fotoUri());
         g.setLatitud(req.latitud());
         g.setLongitud(req.longitud());
-        g.setDireccion(req.direccion());
         g.setUltimaActualizacion(System.currentTimeMillis());
         return galpones.save(g);
     }

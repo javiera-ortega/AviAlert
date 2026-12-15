@@ -22,8 +22,5 @@ public record GalponRequest(
 
         String fotoUri,
         Double latitud,
-        Double longitud,
-
-        @Size(max = 200, message = "La dirección no puede superar los 200 caracteres")
-        String direccion
+        Double longitud
 ) { }

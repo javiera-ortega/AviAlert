@@ -1,5 +1,6 @@
 package com.avialert.domain.validation
 
+import com.avialert.domain.model.Permiso
 import com.avialert.domain.model.Rol
 
 /**
@@ -10,6 +11,8 @@ import com.avialert.domain.model.Rol
 object Validadores {
 
     private val EMAIL_REGEX = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+    private val TELEFONO_REGEX = Regex("^(\\+?56)?9\\d{8}$")
+    private val CODIGO_REGEX = Regex("^\\d{6}$")
 
     const val TEMP_MIN = -10.0
     const val TEMP_MAX = 60.0
@@ -82,4 +85,43 @@ object Validadores {
         valor.trim().length > 200 -> "Máximo 200 caracteres"
         else -> null
     }
+
+    // ---------- Usuarios, perfil y roles ----------
+
+    /** Telefono opcional: vacio es valido; si se escribe, debe ser un celular chileno. */
+    fun telefono(valor: String): String? {
+        val limpio = valor.replace(" ", "").replace("-", "")
+        return when {
+            limpio.isEmpty() -> null
+            !TELEFONO_REGEX.matches(limpio) -> "Formato: +56 9 1234 5678"
+            else -> null
+        }
+    }
+
+    fun codigoRecuperacion(valor: String): String? = when {
+        valor.isBlank() -> "Ingresa el código que recibiste"
+        !CODIGO_REGEX.matches(valor.trim()) -> "El código tiene 6 dígitos"
+        else -> null
+    }
+
+    /** La nueva contraseña debe cumplir las reglas y ser distinta a la actual. */
+    fun passwordNueva(actual: String, nueva: String): String? =
+        passwordRegistro(nueva) ?: if (actual.isNotEmpty() && actual == nueva) "Debe ser distinta a la actual" else null
+
+    /** Al editar un usuario la contraseña es opcional (vacia = no se cambia). */
+    fun passwordOpcional(valor: String): String? = if (valor.isEmpty()) null else passwordRegistro(valor)
+
+    fun nombreRol(valor: String): String? = when {
+        valor.isBlank() -> "El nombre del rol es obligatorio"
+        valor.trim().length < 3 -> "Debe tener al menos 3 caracteres"
+        valor.trim().length > 30 -> "Máximo 30 caracteres"
+        valor.none { it.isLetter() } -> "Debe contener letras"
+        else -> null
+    }
+
+    fun descripcionRol(valor: String): String? =
+        if (valor.trim().length > 120) "Máximo 120 caracteres" else null
+
+    fun permisos(valor: Set<Permiso>): String? =
+        if (valor.isEmpty()) "Selecciona al menos un permiso" else null
 }

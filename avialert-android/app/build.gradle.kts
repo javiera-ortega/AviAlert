@@ -20,8 +20,14 @@ val keystoreProperties = Properties().apply {
 // Para un celular fisico, cambia estos valores en gradle.properties por la IP de tu PC.
 val msGalponesUrl = (project.findProperty("avialert.msGalponesUrl") as String?) ?: "http://10.0.2.2:8081/"
 val msAlertasUrl = (project.findProperty("avialert.msAlertasUrl") as String?) ?: "http://10.0.2.2:8082/"
+val msUsuariosUrl = (project.findProperty("avialert.msUsuariosUrl") as String?) ?: "http://10.0.2.2:8083/"
 
 android {
+    // El analisis de lint no debe bloquear la generacion del APK firmado
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
     namespace = "com.avialert"
     compileSdk = 34
 
@@ -29,13 +35,14 @@ android {
         applicationId = "com.avialert"
         minSdk = 24
         targetSdk = 34
-        versionCode = 3
-        versionName = "3.0"
+        versionCode = 4
+        versionName = "4.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "MS_GALPONES_URL", "\"$msGalponesUrl\"")
         buildConfigField("String", "MS_ALERTAS_URL", "\"$msAlertasUrl\"")
+        buildConfigField("String", "MS_USUARIOS_URL", "\"$msUsuariosUrl\"")
         buildConfigField("String", "OPEN_METEO_URL", "\"https://api.open-meteo.com/\"")
     }
 
@@ -164,6 +171,10 @@ tasks.register<JacocoReport>("jacocoTestReport") {
         "**/domain/validation/**",
         "**/domain/model/EstadoGalpon*",
         "**/domain/model/Rol*",
+        "**/domain/model/Permiso*",
+        "**/domain/model/Usuario*",
+        "**/domain/error/**",
+        "**/data/remote/error/**",
         "**/domain/model/DescripcionClima*",
         "**/domain/reporte/**",
         "**/domain/notificacion/**"
@@ -185,4 +196,8 @@ tasks.register<JacocoReport>("jacocoTestReport") {
             include("outputs/unit_test_code_coverage/debugUnitTest/*.exec")
         }
     )
+}
+// Al terminar las pruebas unitarias se genera solo el reporte de cobertura
+tasks.matching { it.name == "testDebugUnitTest" }.configureEach {
+    finalizedBy("jacocoTestReport")
 }

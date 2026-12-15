@@ -1,67 +1,82 @@
 package com.avialert.data.repository
 
 import com.avialert.data.local.SessionManager
-import com.avialert.data.local.dao.UsuarioDao
-import com.avialert.data.local.entity.UsuarioEntity
-import com.avialert.data.local.entity.toDomain
-import com.avialert.domain.model.Rol
+import com.avialert.data.remote.api.UsuariosApi
+import com.avialert.data.remote.dto.CambioPasswordRequestDto
+import com.avialert.data.remote.dto.LoginRequestDto
+import com.avialert.data.remote.dto.PerfilRequestDto
+import com.avialert.data.remote.dto.RecuperarRequestDto
+import com.avialert.data.remote.dto.RegistroRequestDto
+import com.avialert.data.remote.dto.RestablecerRequestDto
+import com.avialert.data.remote.dto.SesionDto
+import com.avialert.data.remote.error.RepositorioRemoto
+import com.avialert.data.remote.mapper.toDomain
 import com.avialert.domain.model.Usuario
 import com.avialert.domain.repository.AuthRepository
-import java.security.MessageDigest
-import java.security.SecureRandom
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * Hereda de RepositorioRemoto: cada llamada pasa por su try-catch, que convierte
+ * HttpException / IOException en AppException.
+ */
 @Singleton
 class AuthRepositoryImpl @Inject constructor(
-    private val dao: UsuarioDao,
+    private val api: UsuariosApi,
     private val session: SessionManager
-) : AuthRepository {
+) : RepositorioRemoto(), AuthRepository {
 
-    override suspend fun registrar(nombre: String, email: String, password: String, rol: Rol): Result<Usuario> =
-        runCatching {
-            val correo = email.trim().lowercase()
-            if (dao.buscarPorEmail(correo) != null) {
-                throw IllegalStateException("Ya existe una cuenta con ese correo")
-            }
-            val salt = generarSalt()
-            val entidad = UsuarioEntity(
-                nombre = nombre.trim(),
-                email = correo,
-                passwordHash = hash(password, salt),
-                salt = salt,
-                rol = rol.name
-            )
-            val usuario = entidad.copy(id = dao.insertar(entidad)).toDomain()
-            session.guardarSesion(usuario)
-            usuario
-        }
+    override suspend fun registrar(nombre: String, email: String, password: String): Result<Usuario> = intentar {
+        val sesion = api.registrar(RegistroRequestDto(nombre.trim(), email.trim().lowercase(), password))
+        guardar(sesion)
+    }
 
-    override suspend fun iniciarSesion(email: String, password: String): Result<Usuario> = runCatching {
-        val entidad = dao.buscarPorEmail(email.trim().lowercase())
-        val hashIngresado = entidad?.let { hash(password, it.salt) }
-        val coincide = entidad != null && MessageDigest.isEqual(
-            hashIngresado!!.toByteArray(), entidad.passwordHash.toByteArray()
-        )
-        if (!coincide) throw IllegalStateException("Correo o contraseña incorrectos")
-        val usuario = entidad!!.toDomain()
-        session.guardarSesion(usuario)
+    override suspend fun iniciarSesion(email: String, password: String): Result<Usuario> = intentar {
+        guardar(api.login(LoginRequestDto(email.trim().lowercase(), password)))
+    }
+
+    override suspend fun solicitarRecuperacion(email: String): Result<String?> = intentar {
+        api.recuperar(RecuperarRequestDto(email.trim().lowercase())).codigoDemo
+    }
+
+    override suspend fun restablecerPassword(email: String, codigo: String, nuevaPassword: String): Result<Unit> = intentar {
+        api.restablecer(RestablecerRequestDto(email.trim().lowercase(), codigo.trim(), nuevaPassword))
+        Unit
+    }
+
+    override suspend fun refrescarSesion(): Result<Usuario> = intentar {
+        val usuario = api.yo().toDomain()
+        session.actualizarUsuario(usuario)
         usuario
+    }
+
+    override suspend fun actualizarPerfil(nombre: String, email: String, telefono: String?): Result<Usuario> = intentar {
+        val dto = api.actualizarPerfil(
+            PerfilRequestDto(nombre.trim(), email.trim().lowercase(), telefono?.replace(" ", "")?.replace("-", "")?.ifBlank { null })
+        )
+        val usuario = dto.toDomain()
+        session.actualizarUsuario(usuario)
+        usuario
+    }
+
+    override suspend fun cambiarPassword(actual: String, nueva: String): Result<Unit> = intentar {
+        api.cambiarPassword(CambioPasswordRequestDto(actual, nueva))
+        Unit
     }
 
     override fun sesionActual(): Usuario? = session.obtenerSesion()
 
     override fun cerrarSesion() = session.cerrarSesion()
 
-    // La contraseña nunca se guarda en claro: SHA-256 con salt aleatorio por usuario.
-    private fun hash(password: String, salt: String): String =
-        MessageDigest.getInstance("SHA-256")
-            .digest((salt + password).toByteArray())
-            .joinToString("") { "%02x".format(it) }
+    override fun fotoPerfil(): String? = session.obtenerSesion()?.let { session.fotoPerfil(it.id) }
 
-    private fun generarSalt(): String {
-        val bytes = ByteArray(16)
-        SecureRandom().nextBytes(bytes)
-        return bytes.joinToString("") { "%02x".format(it) }
+    override fun guardarFotoPerfil(uri: String?) {
+        session.obtenerSesion()?.let { session.guardarFotoPerfil(it.id, uri) }
+    }
+
+    private fun guardar(sesion: SesionDto): Usuario {
+        val usuario = sesion.usuario.toDomain()
+        session.guardarSesion(sesion.token, usuario)
+        return usuario
     }
 }

@@ -3,7 +3,9 @@ package com.avialert.di
 import com.avialert.BuildConfig
 import com.avialert.data.remote.api.AlertasApi
 import com.avialert.data.remote.api.GalponesApi
+import com.avialert.data.local.SessionManager
 import com.avialert.data.remote.api.OpenMeteoApi
+import com.avialert.data.remote.api.UsuariosApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -19,6 +21,7 @@ import javax.inject.Singleton
  * Crea un cliente Retrofit por cada servicio. Cada uno tiene su propia URL base:
  *  - ms-galpones  (propio)  -> BuildConfig.MS_GALPONES_URL
  *  - ms-alertas   (propio)  -> BuildConfig.MS_ALERTAS_URL
+ *  - ms-usuarios  (propio)  -> BuildConfig.MS_USUARIOS_URL (con token de sesion)
  *  - Open-Meteo   (externo) -> BuildConfig.OPEN_METEO_URL
  */
 @Module
@@ -58,4 +61,25 @@ object NetworkModule {
     @Singleton
     fun provideOpenMeteoApi(client: OkHttpClient): OpenMeteoApi =
         retrofit(BuildConfig.OPEN_METEO_URL, client).create(OpenMeteoApi::class.java)
+
+    /**
+     * ms-usuarios necesita saber QUIEN hace la peticion: un interceptor agrega el header
+     * "Authorization: Bearer <token>" con el token guardado en SessionManager.
+     */
+    @Provides
+    @Singleton
+    fun provideUsuariosApi(client: OkHttpClient, session: SessionManager): UsuariosApi {
+        val clienteConToken = client.newBuilder()
+            .addInterceptor { chain ->
+                val token = session.token()
+                val peticion = if (token != null) {
+                    chain.request().newBuilder().header("Authorization", "Bearer $token").build()
+                } else {
+                    chain.request()
+                }
+                chain.proceed(peticion)
+            }
+            .build()
+        return retrofit(BuildConfig.MS_USUARIOS_URL, clienteConToken).create(UsuariosApi::class.java)
+    }
 }

@@ -4,14 +4,33 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
+/**
+ * Cache local de los usuarios de ms-usuarios (pantalla de administracion).
+ * Ya NO guarda contraseñas: la autenticacion la hace el microservicio.
+ */
 @Entity(tableName = "usuarios", indices = [Index(value = ["email"], unique = true)])
 data class UsuarioEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @PrimaryKey val id: Long,
     val nombre: String,
     val email: String,
-    val passwordHash: String,
-    val salt: String,
-    val rol: String
+    val telefono: String?,
+    val activo: Boolean,
+    val rolId: Long,
+    val rolCodigo: String,
+    val rolNombre: String,
+    val rolPermisos: String
+)
+
+/** Cache local de los roles (con sus permisos separados por coma). */
+@Entity(tableName = "roles")
+data class RolEntity(
+    @PrimaryKey val id: Long,
+    val codigo: String,
+    val nombre: String,
+    val descripcion: String,
+    val permisos: String,
+    val sistema: Boolean,
+    val cantidadUsuarios: Int
 )
 
 @Entity(tableName = "galpones")

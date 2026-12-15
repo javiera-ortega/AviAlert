@@ -30,10 +30,6 @@ public class Galpon {
     private Double latitud;
     private Double longitud;
 
-    /** Direccion legible obtenida con Geocoder en la app (ej: "Av. Vicuna Mackenna 1234, Melipilla"). */
-    @Column(length = 200)
-    private String direccion;
-
     /** Epoch en milisegundos (mismo formato que usa la app movil). */
     @Column(name = "ultima_actualizacion")
     private long ultimaActualizacion;
@@ -56,8 +52,6 @@ public class Galpon {
     public void setLatitud(Double latitud) { this.latitud = latitud; }
     public Double getLongitud() { return longitud; }
     public void setLongitud(Double longitud) { this.longitud = longitud; }
-    public String getDireccion() { return direccion; }
-    public void setDireccion(String direccion) { this.direccion = direccion; }
     public long getUltimaActualizacion() { return ultimaActualizacion; }
     public void setUltimaActualizacion(long ultimaActualizacion) { this.ultimaActualizacion = ultimaActualizacion; }
 }

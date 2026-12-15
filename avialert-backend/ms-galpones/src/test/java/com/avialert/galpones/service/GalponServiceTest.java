@@ -61,7 +61,7 @@ class GalponServiceTest {
             return g;
         });
 
-        Galpon creado = service.crear(new GalponRequest(" Nuevo ", "Granja", 33.0, 70.0, null, null, null, null));
+        Galpon creado = service.crear(new GalponRequest(" Nuevo ", "Granja", 33.0, 70.0, null, null, null));
 
         assertEquals(10L, creado.getId());
         assertEquals("Nuevo", creado.getNombre());
@@ -77,7 +77,7 @@ class GalponServiceTest {
     void crearConTemperaturaNormalNoGeneraAlerta() {
         when(galpones.save(any(Galpon.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        service.crear(new GalponRequest("Nuevo", "Granja", 22.0, 60.0, null, null, null, null));
+        service.crear(new GalponRequest("Nuevo", "Granja", 22.0, 60.0, null, null, null));
 
         verify(alertasClient, never()).crearAlerta(any());
     }
@@ -107,12 +107,11 @@ class GalponServiceTest {
         when(galpones.findById(1L)).thenReturn(Optional.of(galpon));
         when(galpones.save(any(Galpon.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        Galpon actualizado = service.actualizar(1L, new GalponRequest("Editado", "Otra granja", 40.0, 10.0, null, -33.0, -71.0, "Calle Falsa 123, Melipilla"));
+        Galpon actualizado = service.actualizar(1L, new GalponRequest("Editado", "Otra granja", 40.0, 10.0, null, -33.0, -71.0));
 
         assertEquals("Editado", actualizado.getNombre());
         assertEquals(25, actualizado.getTemperatura());
         assertEquals(-33.0, actualizado.getLatitud());
-        assertEquals("Calle Falsa 123, Melipilla", actualizado.getDireccion());
     }
 
     @Test

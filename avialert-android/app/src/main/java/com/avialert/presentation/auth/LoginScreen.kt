@@ -45,6 +45,7 @@ import com.avialert.presentation.components.CampoFormulario
 fun LoginScreen(
     onLoginExitoso: () -> Unit,
     onIrARegistro: () -> Unit,
+    onIrARecuperar: () -> Unit,
     viewModel: LoginViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -90,6 +91,9 @@ fun LoginScreen(
             imeAction = ImeAction.Done,
             alTerminar = viewModel::iniciarSesion
         )
+        TextButton(onClick = onIrARecuperar, modifier = Modifier.align(Alignment.End)) {
+            Text("¿Olvidaste tu contraseña?")
+        }
 
         AnimatedVisibility(
             visible = state.errorGeneral != null,

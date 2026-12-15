@@ -6,6 +6,7 @@ import com.avialert.data.local.AppDatabase
 import com.avialert.data.local.dao.AlertaDao
 import com.avialert.data.local.dao.GalponDao
 import com.avialert.data.local.dao.MedicionDao
+import com.avialert.data.local.dao.RolDao
 import com.avialert.data.local.dao.UsuarioDao
 import dagger.Module
 import dagger.Provides
@@ -26,6 +27,7 @@ object DatabaseModule {
             .build()
 
     @Provides fun provideUsuarioDao(db: AppDatabase): UsuarioDao = db.usuarioDao()
+    @Provides fun provideRolDao(db: AppDatabase): RolDao = db.rolDao()
     @Provides fun provideGalponDao(db: AppDatabase): GalponDao = db.galponDao()
     @Provides fun provideMedicionDao(db: AppDatabase): MedicionDao = db.medicionDao()
     @Provides fun provideAlertaDao(db: AppDatabase): AlertaDao = db.alertaDao()

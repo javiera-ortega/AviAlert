@@ -78,6 +78,15 @@ Ambos se generaron con **https://start.spring.io** con estas opciones:
 - **Entidad:** `Alerta` (id, galponId, galponNombre, severidad, mensaje, fechaHora, atendida, observacion).
 - **Atender** (`PUT /api/alertas/{id}/atender`): exige una observación de 10 a 200 caracteres; responde **409** si la alerta ya estaba atendida.
 
+### ms-usuarios (8083)
+Autenticación, usuarios, roles y permisos. Tablas `roles` y `usuarios` en Supabase.
+- **Contraseñas** con BCrypt (`spring-security-crypto`), nunca en claro.
+- **Token de sesión**: 24 bytes aleatorios (`SecureRandom`) generados en cada login; la app lo envía en `Authorization: Bearer ...` mediante un interceptor de OkHttp (`NetworkModule`).
+- **Autorización**: `AuthService.exigirPermiso(token, Permiso.GESTIONAR_USUARIOS)` en cada endpoint de administración → 401 sin token, 403 sin permiso.
+- **Recuperación**: código de 6 dígitos guardado como hash, vence a los 15 min y admite 5 intentos. Con `avialert.recuperacion.modo-demo=true` el código se devuelve en la respuesta (no hay servidor de correo).
+- **Reglas**: el registro público crea Operarios; el admin no puede desactivarse, eliminarse ni quitarse su rol; los 4 roles base no se eliminan; un rol con usuarios asignados no se elimina (409).
+- **Excepciones**: clase abstracta `ApiException` con subclases que definen su propio código HTTP (polimorfismo).
+
 ### Persistencia en Supabase
 Supabase entrega un PostgreSQL administrado. Proyecto **AviAlert** (ref `mlilyhfbkbprzastyxhv`, región `sa-east-1`) con las tablas `galpones`, `mediciones` y `alertas` (script en `avialert-backend/supabase/schema.sql`).
 
@@ -131,8 +140,9 @@ Content-Type: application/json
 6. Room emite por `Flow` → el ViewModel actualiza su `StateFlow` → la pantalla se redibuja con el nuevo estado y aparece la alerta en la pestaña Alertas.
 
 ## 5. Almacenamiento local
-- **Room** (`avialert_p2.db`, versión 2): tabla `usuarios` (cuentas locales con hash) y cache de `galpones`, `mediciones`, `alertas`.
-- **SharedPreferences** (`SessionManager`): sesión activa (sin contraseña).
+- **Room** (`avialert_p2.db`, versión 3): cache de `galpones`, `mediciones`, `alertas`, `usuarios` y `roles` (panel de administración). Ya no guarda contraseñas: la autenticación la hace ms-usuarios.
+- **SharedPreferences** (`SessionManager`): token de sesión y datos del usuario con su rol y permisos (sin contraseña). En otro archivo, la ruta de la foto de perfil (no se borra al cerrar sesión).
+- **Archivos privados** (`filesDir/fotos`): fotos de galpones y de perfil (cámara o copia desde la galería).
 - Las escrituras de galpones/alertas van **primero al microservicio**; Room solo se actualiza si el servidor respondió bien.
 
 ## 6. Pruebas unitarias

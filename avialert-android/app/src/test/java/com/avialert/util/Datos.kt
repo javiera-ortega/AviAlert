@@ -10,6 +10,8 @@ import com.avialert.domain.model.Usuario
 object Datos {
     val supervisor = Usuario(1, "Ana Pérez", "ana@avialert.cl", Rol.SUPERVISOR)
     val operario = Usuario(2, "Luis Soto", "luis@avialert.cl", Rol.OPERARIO)
+    val jefatura = Usuario(3, "Javiera Ortega", "jefa@avialert.cl", Rol.JEFATURA)
+    val admin = Usuario(4, "Admin AviAlert", "admin@avialert.cl", Rol.ADMINISTRADOR, telefono = "+56912345678")
 
     fun galpon(id: Long = 1, temp: Double = 25.0, lat: Double? = -33.6, lon: Double? = -71.2) = Galpon(
         id = id, nombre = "Galpón $id", granja = "Granja Test", temperatura = temp, humedad = 60.0,

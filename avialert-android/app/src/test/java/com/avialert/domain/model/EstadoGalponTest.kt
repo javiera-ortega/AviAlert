@@ -25,9 +25,10 @@ class EstadoGalponTest {
     }
 
     @Test
-    fun `solo supervisor y jefatura gestionan galpones`() {
+    fun `operario no gestiona galpones y los demas roles base si`() {
         assertFalse(Rol.OPERARIO.puedeGestionarGalpones)
         assertTrue(Rol.SUPERVISOR.puedeGestionarGalpones)
         assertTrue(Rol.JEFATURA.puedeGestionarGalpones)
+        assertTrue(Rol.ADMINISTRADOR.puedeGestionarGalpones)
     }
 }

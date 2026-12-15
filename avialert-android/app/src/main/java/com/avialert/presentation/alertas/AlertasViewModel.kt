@@ -3,6 +3,8 @@ package com.avialert.presentation.alertas
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.avialert.domain.model.Alerta
+import com.avialert.domain.model.Rol
+import com.avialert.domain.repository.AuthRepository
 import com.avialert.domain.repository.GalponRepository
 import com.avialert.domain.validation.Validadores
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,6 +19,7 @@ import javax.inject.Inject
 
 data class AlertasState(
     val alertas: List<Alerta> = emptyList(),
+    val rol: Rol = Rol.OPERARIO,
     val cargando: Boolean = true,
     val alertaEnConfirmacion: Alerta? = null,
     val observacion: String = "",
@@ -28,10 +31,11 @@ data class AlertasState(
 
 @HiltViewModel
 class AlertasViewModel @Inject constructor(
-    private val repository: GalponRepository
+    private val repository: GalponRepository,
+    auth: AuthRepository
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(AlertasState())
+    private val _state = MutableStateFlow(AlertasState(rol = auth.sesionActual()?.rol ?: Rol.OPERARIO))
     val state: StateFlow<AlertasState> = _state.asStateFlow()
 
     init {
@@ -68,6 +72,10 @@ class AlertasViewModel @Inject constructor(
     fun confirmarAccion() {
         val s = _state.value
         val alerta = s.alertaEnConfirmacion ?: return
+        if (!s.rol.puedeAtenderAlertas) {
+            _state.update { it.copy(alertaEnConfirmacion = null, mensaje = "Tu rol no puede atender alertas") }
+            return
+        }
         val error = Validadores.observacion(s.observacion)
         if (error != null) {
             _state.update { it.copy(observacionError = error) }

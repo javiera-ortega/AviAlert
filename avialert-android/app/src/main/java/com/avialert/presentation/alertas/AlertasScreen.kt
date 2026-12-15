@@ -84,7 +84,7 @@ fun AlertasScreen(
                 }
             )
         },
-        bottomBar = { BarraInferior(rutaActual = Rutas.ALERTAS, onNavegar = onNavegar) },
+        bottomBar = { BarraInferior(rutaActual = Rutas.ALERTAS, onNavegar = onNavegar, mostrarAdmin = state.rol.esAdministrador) },
         snackbarHost = { SnackbarHost(snackbar) }
     ) { padding ->
         when {
@@ -101,6 +101,7 @@ fun AlertasScreen(
                 items(state.alertas, key = { it.id }) { alerta ->
                     AlertaItem(
                         alerta = alerta,
+                        puedeAtender = state.rol.puedeAtenderAlertas,
                         onConfirmar = { viewModel.abrirConfirmacion(alerta) },
                         modifier = Modifier.animateItemPlacement()
                     )
@@ -138,7 +139,7 @@ fun AlertasScreen(
 }
 
 @Composable
-private fun AlertaItem(alerta: Alerta, onConfirmar: () -> Unit, modifier: Modifier = Modifier) {
+private fun AlertaItem(alerta: Alerta, puedeAtender: Boolean, onConfirmar: () -> Unit, modifier: Modifier = Modifier) {
     Card(modifier = modifier.fillMaxWidth().animateContentSize()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -154,8 +155,18 @@ private fun AlertaItem(alerta: Alerta, onConfirmar: () -> Unit, modifier: Modifi
             Spacer(Modifier.size(4.dp))
             Text(formatearFecha(alerta.fechaHora), style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.size(8.dp))
-            Button(onClick = onConfirmar, modifier = Modifier.align(Alignment.End)) {
-                Text("Confirmar acción")
+            // Solo roles con el permiso ATENDER_ALERTAS (Supervisor, Jefatura, Administrador)
+            if (puedeAtender) {
+                Button(onClick = onConfirmar, modifier = Modifier.align(Alignment.End)) {
+                    Text("Confirmar acción")
+                }
+            } else {
+                Text(
+                    "Avisa a tu supervisor para atender esta alerta",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.outline,
+                    modifier = Modifier.align(Alignment.End)
+                )
             }
         }
     }

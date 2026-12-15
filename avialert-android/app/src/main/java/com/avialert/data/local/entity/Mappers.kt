@@ -4,10 +4,8 @@ import com.avialert.domain.model.Alerta
 import com.avialert.domain.model.EstadoGalpon
 import com.avialert.domain.model.Galpon
 import com.avialert.domain.model.Medicion
-import com.avialert.domain.model.Rol
-import com.avialert.domain.model.Usuario
 
-fun UsuarioEntity.toDomain() = Usuario(id = id, nombre = nombre, email = email, rol = Rol.valueOf(rol))
+// Los mappers de UsuarioEntity y RolEntity estan en data/remote/mapper/UsuarioMappers.kt
 
 fun GalponEntity.toDomain() = Galpon(
     id = id, nombre = nombre, granja = granja, temperatura = temperatura, humedad = humedad,

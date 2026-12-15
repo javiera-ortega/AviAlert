@@ -116,10 +116,13 @@ fun GalponDetailScreen(
                 },
                 actions = {
                     val galpon = state.galpon
+                    // Cada accion depende de un permiso distinto del rol
                     if (galpon != null && state.rol.puedeGestionarGalpones) {
                         IconButton(onClick = { onEditar(galpon.id) }) {
                             Icon(Icons.Default.Edit, contentDescription = "Editar galpón")
                         }
+                    }
+                    if (galpon != null && state.rol.puedeEliminarGalpones) {
                         IconButton(onClick = viewModel::pedirEliminacion, enabled = !state.eliminando) {
                             Icon(Icons.Default.Delete, contentDescription = "Eliminar galpón")
                         }
@@ -145,8 +148,10 @@ fun GalponDetailScreen(
                 item { ClimaExterior(state, onReintentar = { viewModel.cargarClima() }) }
                 item {
                     Column(modifier = Modifier.animateContentSize()) {
+                        // Solo roles con el permiso REGISTRAR_MEDICIONES
                         OutlinedButton(
                             onClick = { mostrarFormulario = !mostrarFormulario },
+                            enabled = state.rol.puedeRegistrarMediciones,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Icon(
@@ -154,7 +159,13 @@ fun GalponDetailScreen(
                                 contentDescription = null, modifier = Modifier.size(18.dp)
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text(if (mostrarFormulario) "Cancelar" else "Registrar medición")
+                            Text(
+                                when {
+                                    !state.rol.puedeRegistrarMediciones -> "Tu rol no registra mediciones"
+                                    mostrarFormulario -> "Cancelar"
+                                    else -> "Registrar medición"
+                                }
+                            )
                         }
                         AnimatedVisibility(
                             visible = mostrarFormulario,

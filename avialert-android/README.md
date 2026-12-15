@@ -6,7 +6,7 @@ DSY1105 Desarrollo de Aplicaciones Móviles · Evaluación Parcial 4 (encargo) /
 ---
 
 ## 1. Nombre del proyecto
-**AviAlert**: app Android (Kotlin + Jetpack Compose + Material 3) conectada a dos microservicios propios en Spring Boot (**ms-galpones** y **ms-alertas**) con base de datos PostgreSQL en **Supabase**, que además consume la API externa **Open-Meteo**.
+**AviAlert**: app Android (Kotlin + Jetpack Compose + Material 3) conectada a tres microservicios propios en Spring Boot (**ms-galpones**, **ms-alertas** y **ms-usuarios**) con base de datos PostgreSQL en **Supabase**, que además consume la API externa **Open-Meteo**.
 
 ### Contexto / problemática
 En una granja avícola, si la temperatura de un galpón sube sobre **28 °C** las aves entran en estrés térmico, y sobre **32 °C** hay riesgo de mortalidad. El personal registra lecturas manualmente y no siempre se entera a tiempo. AviAlert centraliza las mediciones, calcula el estado de cada galpón, genera alertas automáticas y obliga a registrar la acción realizada. El clima exterior (API externa) ayuda a decidir si basta con ventilación natural.
@@ -22,13 +22,38 @@ En una granja avícola, si la temperatura de un galpón sube sobre **28 °C** la
 ## 3. Funcionalidades
 | Funcionalidad | Dónde se guarda |
 |---|---|
-| Registro e inicio de sesión con roles (Operario, Supervisor, Jefatura); contraseña con hash SHA-256 + salt | **Local**: Room + SharedPreferences |
+| Registro (como Operario), inicio de sesión con token y **4 roles** con permisos distintos | **Remoto**: ms-usuarios (BCrypt) · token en SharedPreferences |
+| **Recuperar contraseña** con código de 6 dígitos (vence en 15 min, máx. 5 intentos) | **Remoto**: ms-usuarios |
+| **Mi perfil**: editar nombre, correo y teléfono, cambiar contraseña y foto (cámara o galería) | **Remoto**: ms-usuarios · foto **local** |
+| **Panel de administrador**: crear/editar/eliminar usuarios, asignar rol, activar/desactivar cuentas, buscar y filtrar | **Remoto**: ms-usuarios (cache en Room) |
+| **Roles y permisos**: el administrador crea roles nuevos eligiendo sus permisos | **Remoto**: ms-usuarios (tabla `roles` en Supabase) |
 | Lista de galpones con resumen Normal / Advertencia / Crítico y botón actualizar | **Remoto**: ms-galpones (cache en Room) |
-| Crear, editar y **eliminar** galpón con foto (cámara) y ubicación (GPS). Solo Supervisor/Jefatura | **Remoto**: ms-galpones |
+| Crear y editar galpón con foto (cámara) y ubicación (GPS) — permiso *Gestionar galpones*; **eliminar** — permiso *Eliminar galpones* | **Remoto**: ms-galpones |
 | Registrar medición: el microservicio recalcula el estado y, si corresponde, crea una alerta en ms-alertas | **Remoto**: ms-galpones → ms-alertas |
-| Alertas activas y confirmación de la acción (observación obligatoria) | **Remoto**: ms-alertas |
+| Alertas activas y confirmación de la acción (observación obligatoria) — permiso *Atender alertas* | **Remoto**: ms-alertas |
 | **Clima exterior** en la ubicación del galpón, con una recomendación | **API externa**: Open-Meteo |
 | Funciona sin conexión mostrando los últimos datos guardados | **Local**: cache Room |
+
+### Roles y permisos
+Los privilegios dependen de los **permisos** del rol, no de su nombre: así un rol nuevo creado por el administrador funciona sin cambiar la app.
+
+| Permiso | Operario | Supervisor | Jefatura | Administrador |
+|---|:-:|:-:|:-:|:-:|
+| Ver galpones y alertas | ✅ | ✅ | ✅ | ✅ |
+| Registrar mediciones | ✅ | ✅ | ✅ | ✅ |
+| Atender alertas | — | ✅ | ✅ | ✅ |
+| Crear y editar galpones | — | ✅ | ✅ | ✅ |
+| Eliminar galpones | — | — | ✅ | ✅ |
+| Administrar usuarios y roles | — | — | — | ✅ |
+
+**Usuarios de prueba** (los crea ms-usuarios la primera vez):
+
+| Correo | Contraseña | Rol |
+|---|---|---|
+| admin@avialert.cl | Admin1234 | Administrador |
+| jefatura@avialert.cl | Clave1234 | Jefatura |
+| supervisor@avialert.cl | Clave1234 | Supervisor |
+| operario@avialert.cl | Clave1234 | Operario |
 
 Requisitos de la pauta cubiertos: Material 3, formularios validados, navegación con animaciones, gestión de estado (StateFlow + MVVM), almacenamiento local, API externa con Retrofit, microservicios Spring Boot con CRUD, pruebas unitarias (JUnit + MockK + Jacoco), APK firmado y documentación.
 
@@ -54,6 +79,24 @@ Requisitos de la pauta cubiertos: Material 3, formularios validados, navegación
 | PUT | `/api/alertas/{id}/atender` | Confirmar acción (app) |
 | DELETE | `/api/alertas/{id}` | Eliminar alerta |
 | DELETE | `/api/alertas/galpon/{galponId}` | Borrar alertas de un galpón (lo llama **ms-galpones**) |
+
+### Microservicio propio: `ms-usuarios` (puerto 8083)
+Todas las rutas, salvo `/api/auth/*`, exigen el header `Authorization: Bearer <token>`.
+
+| Método | Endpoint | Uso | Permiso |
+|---|---|---|---|
+| POST | `/api/auth/registro` | Crear cuenta (rol Operario) | público |
+| POST | `/api/auth/login` | Iniciar sesión → token + usuario | público |
+| POST | `/api/auth/recuperar` | Generar código de recuperación | público |
+| POST | `/api/auth/restablecer` | Nueva contraseña con el código | público |
+| POST | `/api/auth/logout` | Invalidar el token | sesión |
+| GET / PUT | `/api/usuarios/me` | Ver / editar mi perfil | sesión |
+| PUT | `/api/usuarios/me/password` | Cambiar mi contraseña | sesión |
+| GET | `/api/usuarios?q=&rolId=` | Listar, buscar y filtrar usuarios | admin |
+| GET / POST | `/api/usuarios`, `/api/usuarios/{id}` | Ver / crear usuario con rol | admin |
+| PUT / DELETE | `/api/usuarios/{id}` | Editar (rol, activo) / eliminar | admin |
+| GET | `/api/roles`, `/api/roles/{id}`, `/api/roles/permisos` | Roles y catálogo de permisos | sesión |
+| POST / PUT / DELETE | `/api/roles`, `/api/roles/{id}` | Crear / editar / eliminar rol | admin |
 
 ### API externa: Open-Meteo (sin API key)
 | Método | Endpoint |

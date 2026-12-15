@@ -1,6 +1,6 @@
 package com.avialert.presentation.auth
 
-import com.avialert.domain.model.Rol
+import com.avialert.domain.error.AppException
 import com.avialert.domain.repository.AuthRepository
 import com.avialert.util.Datos
 import com.avialert.util.MainDispatcherRule
@@ -24,7 +24,6 @@ class RegistroViewModelTest {
         onEmailChange("ana@avialert.cl")
         onPasswordChange("Clave1234")
         onConfirmacionChange("Clave1234")
-        onRolChange(Rol.SUPERVISOR)
     }
 
     @Test
@@ -33,9 +32,9 @@ class RegistroViewModelTest {
         vm.registrar()
         with(vm.state.value) {
             assertNotNull(nombreError); assertNotNull(emailError); assertNotNull(passwordError)
-            assertNotNull(confirmacionError); assertNotNull(rolError)
+            assertNotNull(confirmacionError)
         }
-        coVerify(exactly = 0) { auth.registrar(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { auth.registrar(any(), any(), any()) }
     }
 
     @Test
@@ -47,16 +46,17 @@ class RegistroViewModelTest {
     }
 
     @Test
-    fun `registro correcto`() {
-        coEvery { auth.registrar(any(), any(), any(), Rol.SUPERVISOR) } returns Result.success(Datos.supervisor)
+    fun `registro correcto sin elegir rol`() {
+        coEvery { auth.registrar("Ana Pérez", "ana@avialert.cl", "Clave1234") } returns Result.success(Datos.operario)
         val vm = vmCompleto()
         vm.registrar()
         assertTrue(vm.state.value.registroExitoso)
     }
 
     @Test
-    fun `registro con correo repetido muestra error`() {
-        coEvery { auth.registrar(any(), any(), any(), any()) } returns Result.failure(IllegalStateException("Ya existe una cuenta con ese correo"))
+    fun `registro con correo repetido muestra el mensaje del backend`() {
+        coEvery { auth.registrar(any(), any(), any()) } returns
+            Result.failure(AppException.Conflicto("Ya existe una cuenta con ese correo"))
         val vm = vmCompleto()
         vm.registrar()
         assertEquals("Ya existe una cuenta con ese correo", vm.state.value.errorGeneral)

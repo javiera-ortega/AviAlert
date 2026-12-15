@@ -57,7 +57,7 @@ fun MasOpcionesScreen(
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Más opciones") }) },
-        bottomBar = { BarraInferior(rutaActual = Rutas.MAS, onNavegar = onNavegar) }
+        bottomBar = { BarraInferior(rutaActual = Rutas.MAS, onNavegar = onNavegar, mostrarAdmin = state.rol.esAdministrador) }
     ) { padding ->
         Column(
             modifier = Modifier

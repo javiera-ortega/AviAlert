@@ -11,8 +11,12 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.avialert.presentation.admin.AdminScreen
+import com.avialert.presentation.admin.RolFormScreen
+import com.avialert.presentation.admin.UsuarioFormScreen
 import com.avialert.presentation.alertas.AlertasScreen
 import com.avialert.presentation.auth.LoginScreen
+import com.avialert.presentation.auth.RecuperarPasswordScreen
 import com.avialert.presentation.auth.RegistroScreen
 import com.avialert.presentation.galpones.GalponDetailScreen
 import com.avialert.presentation.galpones.GalponFormScreen
@@ -20,6 +24,7 @@ import com.avialert.presentation.galpones.GalponesListScreen
 import com.avialert.presentation.mas.MasOpcionesScreen
 import com.avialert.presentation.mas.NotificacionesScreen
 import com.avialert.presentation.mas.ReporteScreen
+import com.avialert.presentation.perfil.PerfilScreen
 
 @Composable
 fun AppNavHost(navController: NavHostController, destinoInicial: String) {
@@ -37,6 +42,8 @@ fun AppNavHost(navController: NavHostController, destinoInicial: String) {
     }
 
     val argumentoGalpon = listOf(navArgument(Rutas.ARG_GALPON_ID) { type = NavType.LongType })
+    val argumentoUsuario = listOf(navArgument(Rutas.ARG_USUARIO_ID) { type = NavType.LongType })
+    val argumentoRol = listOf(navArgument(Rutas.ARG_ROL_ID) { type = NavType.LongType })
 
     NavHost(
         navController = navController,
@@ -51,8 +58,12 @@ fun AppNavHost(navController: NavHostController, destinoInicial: String) {
                 onLoginExitoso = {
                     navController.navigate(Rutas.GALPONES) { popUpTo(Rutas.LOGIN) { inclusive = true } }
                 },
-                onIrARegistro = { navController.navigate(Rutas.REGISTRO) }
+                onIrARegistro = { navController.navigate(Rutas.REGISTRO) },
+                onIrARecuperar = { navController.navigate(Rutas.RECUPERAR) }
             )
+        }
+        composable(Rutas.RECUPERAR) {
+            RecuperarPasswordScreen(onVolver = { navController.popBackStack() })
         }
         composable(Rutas.REGISTRO) {
             RegistroScreen(
@@ -95,6 +106,23 @@ fun AppNavHost(navController: NavHostController, destinoInicial: String) {
         }
         composable(Rutas.FORMULARIO, arguments = argumentoGalpon) {
             GalponFormScreen(onVolver = { navController.popBackStack() })
+        }
+        composable(Rutas.PERFIL) {
+            PerfilScreen(onNavegar = ::irATab, onCerrarSesion = ::cerrarSesion)
+        }
+        // ---------- Administracion (la pestaña solo se muestra a quien tiene GESTIONAR_USUARIOS) ----------
+        composable(Rutas.ADMIN) {
+            AdminScreen(
+                onNavegar = ::irATab,
+                onEditarUsuario = { navController.navigate(Rutas.usuarioForm(it)) },
+                onEditarRol = { navController.navigate(Rutas.rolForm(it)) }
+            )
+        }
+        composable(Rutas.USUARIO_FORM, arguments = argumentoUsuario) {
+            UsuarioFormScreen(onVolver = { navController.popBackStack() })
+        }
+        composable(Rutas.ROL_FORM, arguments = argumentoRol) {
+            RolFormScreen(onVolver = { navController.popBackStack() })
         }
     }
 }

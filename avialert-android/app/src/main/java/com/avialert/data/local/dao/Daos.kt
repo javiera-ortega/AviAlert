@@ -7,16 +7,51 @@ import androidx.room.Query
 import com.avialert.data.local.entity.AlertaEntity
 import com.avialert.data.local.entity.GalponEntity
 import com.avialert.data.local.entity.MedicionEntity
+import com.avialert.data.local.entity.RolEntity
 import com.avialert.data.local.entity.UsuarioEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface UsuarioDao {
-    @Insert(onConflict = OnConflictStrategy.ABORT)
-    suspend fun insertar(usuario: UsuarioEntity): Long
+    @Query("SELECT * FROM usuarios ORDER BY nombre ASC")
+    fun observarTodos(): Flow<List<UsuarioEntity>>
 
-    @Query("SELECT * FROM usuarios WHERE email = :email LIMIT 1")
-    suspend fun buscarPorEmail(email: String): UsuarioEntity?
+    @Query("SELECT * FROM usuarios WHERE id = :id")
+    suspend fun obtenerPorId(id: Long): UsuarioEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun guardar(usuario: UsuarioEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun guardarTodos(usuarios: List<UsuarioEntity>)
+
+    /** Quita de la cache los usuarios que ya no existen en el microservicio. */
+    @Query("DELETE FROM usuarios WHERE id NOT IN (:ids)")
+    suspend fun eliminarExcepto(ids: List<Long>)
+
+    @Query("DELETE FROM usuarios WHERE id = :id")
+    suspend fun eliminar(id: Long)
+}
+
+@Dao
+interface RolDao {
+    @Query("SELECT * FROM roles ORDER BY id ASC")
+    fun observarTodos(): Flow<List<RolEntity>>
+
+    @Query("SELECT * FROM roles WHERE id = :id")
+    suspend fun obtenerPorId(id: Long): RolEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun guardar(rol: RolEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun guardarTodos(roles: List<RolEntity>)
+
+    @Query("DELETE FROM roles WHERE id NOT IN (:ids)")
+    suspend fun eliminarExcepto(ids: List<Long>)
+
+    @Query("DELETE FROM roles WHERE id = :id")
+    suspend fun eliminar(id: Long)
 }
 
 @Dao

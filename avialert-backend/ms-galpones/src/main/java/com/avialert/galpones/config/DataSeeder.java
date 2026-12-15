@@ -22,8 +22,8 @@ public class DataSeeder implements CommandLineRunner {
     public void run(String... args) {
         if (repo.count() > 0) return;
         // Coordenadas de ejemplo (zona de Melipilla) para que la API de clima tenga ubicacion
-        service.crear(new GalponRequest("Galpón 1", "Granja Los Aromos", 24.5, 62.0, null, -33.6891, -71.2153, "Melipilla, Región Metropolitana"));
-        service.crear(new GalponRequest("Galpón 2", "Granja Los Aromos", 29.8, 70.0, null, -33.6900, -71.2100, "Melipilla, Región Metropolitana"));
-        service.crear(new GalponRequest("Galpón 3", "Granja Los Aromos", 33.4, 75.0, null, -33.6875, -71.2200, "Melipilla, Región Metropolitana"));
+        service.crear(new GalponRequest("Galpón 1", "Granja Los Aromos", 24.5, 62.0, null, -33.6891, -71.2153));
+        service.crear(new GalponRequest("Galpón 2", "Granja Los Aromos", 29.8, 70.0, null, -33.6900, -71.2100));
+        service.crear(new GalponRequest("Galpón 3", "Granja Los Aromos", 33.4, 75.0, null, -33.6875, -71.2200));
     }
 }
