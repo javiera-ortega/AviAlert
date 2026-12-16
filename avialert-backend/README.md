@@ -29,7 +29,7 @@ avialert-backend/
 ## Abrir y ejecutar en IntelliJ
 1. **File → Open** → carpeta **`avialert-backend`** → *Trust Project*. IntelliJ detecta los dos módulos Maven y descarga las dependencias.
 2. **File → Project Structure → SDK:** Java 17 o superior.
-3. Arriba a la derecha, en el selector de ejecución, elige **Backend AviAlert (ambos)** y presiona ▶. Se levantan **ms-alertas** (8082), **ms-galpones** (8081) y **ms-usuarios** (8083), cada uno en su pestaña.
+3. Arriba a la derecha, en el selector de ejecución, elige **Backend AviAlert (todos)** y presiona ▶. Se levantan **ms-alertas** (8082), **ms-galpones** (8081) y **ms-usuarios** (8083), cada uno en su pestaña.
    - También puedes ejecutarlos por separado con `1. ms-alertas (8082)` y luego `2. ms-galpones (8081)`.
 4. Prueba en el navegador:
    - <http://localhost:8081/api/galpones>: la primera vez aparecen 3 galpones de ejemplo.

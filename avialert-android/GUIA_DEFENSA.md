@@ -4,14 +4,14 @@ Sigue el orden de la pauta. Practícalo **sin ayuda** (durante la defensa no se 
 
 ## Antes de entrar
 - [ ] Supabase activo (el proyecto gratuito se pausa tras 1 semana sin uso: entra al panel el día antes).
-- [ ] `DB_PASSWORD` puesta en `avialert-backend/.env` y la configuración **Backend AviAlert (ambos)** probada.
+- [ ] `DB_PASSWORD` puesta en `avialert-backend/.env` y la configuración **Backend AviAlert (todos)** probada.
 - [ ] Perfil `h2` probado como respaldo si no hay internet.
 - [ ] Emulador creado y la app instalada.
 - [ ] Postman con las peticiones de ejemplo guardadas.
 - [ ] Reporte de Jacoco generado, el APK en `entrega/` y GitHub/Trello abiertos en el navegador.
 
 ## 1. Inicio y entorno (≈1 min)
-En IntelliJ ejecuta **Backend AviAlert (ambos)** (ms-alertas → ms-galpones → ms-usuarios) y después la app en Android Studio. Muestra en el navegador `localhost:8081/api/galpones`.
+En IntelliJ ejecuta **Backend AviAlert (todos)** (ms-alertas → ms-galpones → ms-usuarios) y después la app en Android Studio. Muestra en el navegador `localhost:8081/api/galpones`.
 Explica: JDK 17, Spring Boot 4.2, Gradle con Retrofit/Room/Hilt/MockK, y `10.0.2.2` = localhost del PC desde el emulador.
 
 ## 2. Arquitectura (≈2 min)

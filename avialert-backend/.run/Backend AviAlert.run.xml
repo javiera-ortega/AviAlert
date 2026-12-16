@@ -1,5 +1,5 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Backend AviAlert (ambos)" type="CompoundRunConfigurationType">
+  <configuration default="false" name="Backend AviAlert (todos)" type="CompoundRunConfigurationType">
     <toRun name="1. ms-alertas (8082)" type="Application" />
     <toRun name="2. ms-galpones (8081)" type="Application" />
     <toRun name="3. ms-usuarios (8083)" type="Application" />

@@ -116,7 +116,7 @@ Supabase → *Project Settings → Database → Reset database password* → pé
 
 ### 5.2 Microservicios (proyecto `avialert-backend` en IntelliJ)
 1. *File → Open* → carpeta `avialert-backend` (contiene `ms-alertas` y `ms-galpones`).
-2. Selector de ejecución → **Backend AviAlert (ambos)** → ▶ (levanta ms-alertas y luego ms-galpones).
+2. Selector de ejecución → **Backend AviAlert (todos)** → ▶ (levanta ms-alertas y luego ms-galpones).
 3. Prueba: <http://localhost:8081/api/galpones> y <http://localhost:8082/api/alertas>.
 
 Detalles y errores comunes en el `README.md` de `avialert-backend`.
